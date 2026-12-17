@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../logic/inventory_filter.dart';
 import '../models/product.dart';
 import '../utils/formatters.dart';
 import 'report_fonts.dart';
@@ -11,13 +12,19 @@ import 'report_fonts.dart';
 ///
 /// Estructura: cabecera (repetida en cada página), línea de filtro, detalle
 /// en tabla, cuadro de resumen y pie con «Página X de Y».
+///
+/// Recibe todos los productos de la fuente de datos y el filtro; el informe
+/// solo muestra los que cumplen el filtro.
 class InventoryReport {
   InventoryReport({
-    required this.products,
+    required List<Product> source,
+    required this.filter,
     required this.fonts,
     DateTime? generatedAt,
-  }) : generatedAt = generatedAt ?? DateTime.now();
+  }) : products = filter.apply(source),
+       generatedAt = generatedAt ?? DateTime.now();
 
+  final InventoryFilter filter;
   final List<Product> products;
   final ReportFonts fonts;
   final DateTime generatedAt;
@@ -37,9 +44,9 @@ class InventoryReport {
         header: _buildHeader,
         footer: _buildFooter,
         build: (context) => [
-          pw.Text('Filtro aplicado: ninguno'),
+          _buildFilterLine(),
           pw.SizedBox(height: 10),
-          _buildTable(context),
+          if (products.isEmpty) _buildNoData() else _buildTable(context),
           pw.SizedBox(height: 16),
           _buildSummary(),
         ],
@@ -76,6 +83,37 @@ class InventoryReport {
       child: pw.Text(
         'Página ${context.pageNumber} de ${context.pagesCount}',
         style: const pw.TextStyle(fontSize: 9),
+      ),
+    );
+  }
+
+  pw.Widget _buildFilterLine() {
+    return pw.RichText(
+      text: pw.TextSpan(
+        children: [
+          pw.TextSpan(
+            text: 'Filtro aplicado: ',
+            style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+          ),
+          pw.TextSpan(text: filter.description),
+        ],
+      ),
+    );
+  }
+
+  /// Mensaje en lugar de una tabla vacía.
+  pw.Widget _buildNoData() {
+    return pw.Container(
+      width: double.infinity,
+      padding: const pw.EdgeInsets.all(16),
+      decoration: pw.BoxDecoration(
+        color: PdfColors.grey100,
+        border: pw.Border.all(color: PdfColors.grey500),
+      ),
+      child: pw.Text(
+        'Ningún producto cumple el filtro seleccionado.',
+        textAlign: pw.TextAlign.center,
+        style: const pw.TextStyle(fontSize: 12),
       ),
     );
   }

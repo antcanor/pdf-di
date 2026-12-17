@@ -8,6 +8,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:informes_tienda/data/product_data.dart';
+import 'package:informes_tienda/logic/inventory_filter.dart';
 import 'package:informes_tienda/reports/inventory_report.dart';
 import 'package:informes_tienda/reports/report_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -39,10 +40,23 @@ void main() {
 
   test('Actividad 1: informe de inventario', () async {
     final fonts = _fontsFromFiles();
-    final report = InventoryReport(products: inventoryProducts, fonts: fonts);
+    final sinFiltros = InventoryReport(
+      source: inventoryProducts,
+      filter: const InventoryFilter(),
+      fonts: fonts,
+    );
     await _write(
       'entregables/actividad1/informe_inventario_sin_filtros.pdf',
-      await report.build(PdfPageFormat.a4),
+      await sinFiltros.build(PdfPageFormat.a4),
+    );
+    final stockBajo = InventoryReport(
+      source: inventoryProducts,
+      filter: const InventoryFilter(onlyLowStock: true),
+      fonts: fonts,
+    );
+    await _write(
+      'entregables/actividad1/informe_inventario_stock_bajo.pdf',
+      await stockBajo.build(PdfPageFormat.a4),
     );
   });
 }
