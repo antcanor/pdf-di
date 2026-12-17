@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../logic/inventory_filter.dart';
+import '../logic/inventory_summary.dart';
 import '../models/product.dart';
 import '../utils/formatters.dart';
 import 'report_fonts.dart';
@@ -22,10 +23,13 @@ class InventoryReport {
     required this.fonts,
     DateTime? generatedAt,
   }) : products = filter.apply(source),
-       generatedAt = generatedAt ?? DateTime.now();
+       generatedAt = generatedAt ?? DateTime.now() {
+    summary = InventorySummary.of(products);
+  }
 
   final InventoryFilter filter;
   final List<Product> products;
+  late final InventorySummary summary;
   final ReportFonts fonts;
   final DateTime generatedAt;
 
@@ -124,7 +128,15 @@ class InventoryReport {
     return pw.TableHelper.fromTextArray(
       context: context,
       data: <List<String>>[
-        <String>['Código', 'Producto', 'Categoría', 'Stock', 'Precio', 'Mín.'],
+        <String>[
+          'Código',
+          'Producto',
+          'Categoría',
+          'Stock',
+          'Precio',
+          'Mín.',
+          'Valor',
+        ],
         for (final p in products)
           [
             p.code,
@@ -133,16 +145,52 @@ class InventoryReport {
             '${p.stock}',
             '${p.unitPrice}',
             '${p.minStock}',
+            '${p.stockValue}',
           ],
       ],
     );
   }
 
+  /// Cuadro de resumen con los recuentos y totales del filtro aplicado.
   pw.Widget _buildSummary() {
+    final rows = <(String, String)>[
+      ('Número de productos', Fmt.integer(summary.productCount)),
+      ('Unidades totales', Fmt.integer(summary.totalUnits)),
+      ('Productos con stock bajo', Fmt.integer(summary.lowStockCount)),
+      ('Valor total del inventario', Fmt.currency(summary.totalValue)),
+    ];
     return pw.Container(
+      width: 260,
       padding: const pw.EdgeInsets.all(10),
-      decoration: pw.BoxDecoration(border: pw.Border.all()),
-      child: pw.Text('Productos: ${products.length}'),
+      decoration: pw.BoxDecoration(
+        color: PdfColors.indigo50,
+        border: pw.Border.all(color: PdfColors.indigo700),
+        borderRadius: pw.BorderRadius.circular(4),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            'Resumen',
+            style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 6),
+          for (final (label, value) in rows)
+            pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(vertical: 2),
+              child: pw.Row(
+                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                children: [
+                  pw.Text(label),
+                  pw.Text(
+                    value,
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
