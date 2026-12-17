@@ -1,0 +1,37 @@
+00:00 +0: loading /home/antonio/proyectos/PDF-DI/test/screens_test.dart
+00:00 +0: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: (setUpAll)
+00:00 +0: /home/antonio/proyectos/PDF-DI/test/inventory_filter_test.dart: sin filtros devuelve todos los productos
+00:00 +1: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +2: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +3: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +4: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +5: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +6: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +7: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +8: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +9: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +10: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +11: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +12: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +13: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +14: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +15: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +16: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +17: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +18: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +19: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +20: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +21: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +22: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +23: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +24: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +25: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +26: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +27: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite rechaza un periodo con el final anterior al inicio
+00:00 +28: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra un estado de carga accesible
+00:00 +29: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra un estado de carga accesible
+00:00 +30: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra un estado de carga accesible
+00:00 +31: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra el error y permite reintentar
+00:01 +32: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: los botones cumplen el tamaño táctil mínimo
+00:01 +33: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: (tearDownAll)
+00:01 +33: All tests passed!

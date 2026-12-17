@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Memoria · Actividad 2 · Informe de ventas agrupado con gráfico</title>
+<link rel="stylesheet" href="memoria.css">
+</head>
+<body>
+<header>
+  <h1>Actividad 2 · Informe de ventas agrupado con gráfico</h1>
+  <p>Módulo 0488 Desarrollo de interfaces · UT5 Informes (tarea evaluable) · CFGS DAM 2.º · Antonio Cano Ruiz · Proyecto <code>informes_tienda</code> · Etiqueta <code>ut5-informes</code></p>
+</header>
+
+<h2>1. Estructura del informe</h2>
+<p><code>SalesReport</code> genera un PDF A4 con <code>pw.MultiPage</code> en este orden:</p>
+<ol>
+  <li><b>Cabecera</b> (en todas las páginas, la pone la plantilla): «Informe de ventas por categoría», la fecha de generación y el periodo como subtítulo. Puede ser «Periodo: del 01/01/2027 al 31/01/2027 (ambos días incluidos)» o «Periodo: todas las ventas».</li>
+  <li><b>Gráfico</b> «Importe por categoría (sin IVA)»: barras en el mismo orden que los grupos, eje Y con marcas redondas (<code>AxisScale</code> elige pasos de 1, 2, 2,5 o 5 × 10ⁿ: 0, 2.500, 5.000… €), eje X con el nombre de cada categoría y el importe encima de cada barra.</li>
+  <li><b>Grupos por categoría</b>, de mayor a menor importe. Cada grupo tiene:
+    <ul>
+      <li>una cabecera con su posición y el porcentaje que supone del importe total;</li>
+      <li>una tabla de detalle (fecha y hora, cliente, producto, unidades, precio e importe) con la fila de títulos repetible y los números alineados a la derecha;</li>
+      <li>una línea de subtotal con el número de líneas, las unidades y el importe.</li>
+    </ul>
+    Si un grupo cabe en una página se envuelve en <code>pw.Inseparable</code>. Así la cabecera del grupo nunca queda sola al pie de una hoja: es el «empezar grupo en página nueva» de los generadores de informes.</li>
+  <li><b>Cuadro de totales</b>: categorías, líneas, unidades, base imponible, IVA (21 %) y total con IVA, este último destacado.</li>
+  <li><b>Pie</b> (lo pone la plantilla): «Tienda de informática · título» y «Página X de Y».</li>
+</ol>
+<p>Comprobación con los datos simulados: con todas las ventas salen 82 líneas, 5 categorías y una base de 59.549,56 €, más 12.505,41 € de IVA, total 72.054,97 €. Solo con enero de 2027 salen 22 líneas, base de 14.352,39 €, IVA de 3.014,00 € y total de 17.366,39 €. Las sumas por categoría coinciden con las que calculé aparte con un script.</p>
+
+<h2>2. Datos y cálculos separados del PDF</h2>
+<ul>
+  <li><b>Fuente desacoplada.</b> <code>Sale.fromJson</code> acepta los nombres de campo en español o en inglés, números como texto con coma decimal y fechas ISO, <code>dd/MM/yyyy</code> o en milisegundos. Si un dato no es válido lanza <code>FormatException</code> indicando el campo y el número de venta. <code>SalesRepository</code> es abstracta y <code>AssetSalesRepository</code> lee <code>assets/data/ventas.json</code>. La pantalla recibe el repositorio por el constructor (inyección de dependencias).</li>
+  <li><b><code>SalesSummary</code> (Dart puro)</b> filtra, agrupa, ordena y totaliza sin depender de Flutter ni de <code>pdf</code>. Los importes se suman en <b>céntimos enteros</b> y el IVA se redondea una sola vez sobre la base. Así base + IVA = total cuadra al céntimo, y 0,1 + 0,2 da 0,30 y no 0,30000000000000004.</li>
+  <li><b>Periodo inclusivo.</b> <code>showDateRangePicker</code> devuelve el último día a las 00:00. Si se comparara tal cual, una venta del 31/01 a las 18:30 quedaría fuera. <code>DatePeriod</code> convierte el final en el inicio del día siguiente (<code>DateTime(a, m, d + 1)</code>, no sumando 24 h, por el cambio de hora) y compara con «&lt;».</li>
+  <li><b>Pruebas (<code>flutter test</code>, 33 en verde).</b> Cubren la agrupación y el orden, la base/IVA/total, el filtro de fechas en el límite (00:00 del primer día, 18:30 y 23:59:59 del último, 00:00 del día siguiente, periodo de un día y cambio de hora), la escala del eje, <code>fromJson</code>, el repositorio HTTP con <code>MockClient</code> y las pantallas (menú, carga, error con reintento y pautas de accesibilidad).</li>
+</ul>
+
+<h2>3. Cómo funciona la plantilla <code>ReportTemplate</code></h2>
+<p>Es una clase abstracta que aplica el patrón <i>Template Method</i>. Su método <code>build(format)</code> está marcado como <code>@nonVirtual</code> para que ningún informe pueda saltarse el esqueleto común. Ese método crea el <code>pw.Document</code> con el tema Roboto y los metadatos (título, asunto y autor) y añade un <code>MultiPage</code> con márgenes fijos, la cabecera y el pie de la plantilla y, como cuerpo, <code>buildContent(context)</code>. Cada informe concreto solo implementa tres miembros:</p>
+<pre>abstract class ReportTemplate {
+  String get title;                                  // título
+  String get subtitle;                               // filtro o periodo
+  List&lt;pw.Widget&gt; buildContent(pw.Context context);  // cuerpo
+  @nonVirtual Future&lt;Uint8List&gt; build(PdfPageFormat format) { ... }
+}</pre>
+<p>Además ofrece bloques <code>@protected</code> reutilizables (<code>summaryBox</code>, <code>noDataMessage</code>, <code>sectionTitle</code> y los estilos de tabla) y las constantes de color. Así los dos informes tienen el mismo aspecto y, si se cambia el pie o la fuente, se cambia en un solo sitio.</p>
+<h3>Refactorización del informe de la actividad 1</h3>
+<p>En el commit <code>bbe54eb</code>, <code>InventoryReport</code> pasa a <code>extends ReportTemplate</code>. Desaparecen su propio <code>build()</code>, la cabecera, el pie, el aviso sin datos y la construcción del cuadro de resumen: el archivo pasa de 275 a 154 líneas. El filtro aplicado deja de ser una línea del cuerpo y pasa a ser el <code>subtitle</code>, con lo que ahora se repite en cada página. El resumen usa <code>summaryBox</code>. La tabla modificada en la actividad 1 se conserva, pero toma de la plantilla los estilos y el color. La pantalla del inventario no tuvo que cambiar, porque el constructor del informe mantiene los mismos parámetros.</p>
+
+<h2>4. Cómo cambiaría a una API real</h2>
+<p>Ni el informe ni la pantalla conocen el origen de los datos: <code>SalesReportScreen</code> recibe un <code>SalesRepository</code> y <code>SalesReport</code> solo recibe una lista de <code>Sale</code>. Para usar la API basta con dar otra implementación, y ya la he hecho como ampliación: <code>HttpSalesRepository</code>, con el paquete <code>http</code>.</p>
+<ul>
+  <li>Hace un <code>GET</code> con <code>Accept: application/json</code> y un tiempo de espera de 10 s.</li>
+  <li>Convierte los códigos distintos de 200, los errores de red y el tiempo agotado en un <code>SalesApiException</code> con un mensaje legible, que la pantalla muestra en su estado de error con «Reintentar».</li>
+  <li>Decodifica el cuerpo en UTF-8 (para no perder las tildes) y reutiliza <code>SalesRepository.parseSales</code>.</li>
+</ul>
+<p>Se elige al arrancar, sin tocar el código: <code>flutter run --dart-define=SALES_API_URL=https://…/ventas</code>. Lo probé sirviendo <code>ventas.json</code> por HTTP en local y la app cargó las 82 ventas. Con una API real añadiría la autenticación (cabecera <code>Authorization</code> inyectada en el cliente), que el servidor filtre por <code>?desde=&amp;hasta=</code> para no descargar todo el histórico, y una caché local para trabajar sin conexión.</p>
+
+<h2>5. Decisiones de accesibilidad</h2>
+<ul>
+  <li><b>Etiquetas visibles.</b> Los iconos de <code>PdfPreview</code> no tienen texto ni tooltip, así que los sustituí (<code>useActions: false</code>) por botones con icono y texto: Imprimir, Compartir y Guardar PDF (el botón de guardar muestra también el nombre del archivo). El periodo elegido se escribe en pantalla y hay un botón «Quitar filtro» con su etiqueta.</li>
+  <li><b>Anuncios al lector de pantalla.</b> El texto «El informe incluye N ventas de M categorías. Total con IVA: X» es una <i>live region</i>, así que se anuncia cada vez que cambia el periodo. Los estados de carga («Cargando las ventas…», «Generando el informe…») y de error también lo son. El error explica la causa y ofrece «Reintentar».</li>
+  <li><b>Tamaño táctil.</b> Con <code>MaterialTapTargetSize.padded</code> todas las zonas pulsables miden al menos 48 × 48, también en escritorio. Una prueba de widgets lo comprueba con <code>androidTapTargetGuideline</code> y <code>labeledTapTargetGuideline</code>.</li>
+  <li><b>Selector de fechas en español</b> (<code>GlobalMaterialLocalizations</code> y <code>locale: es_ES</code>), con la semana empezando en lunes, botón «Aplicar» y campos «Desde» y «Hasta» en el modo de texto, que es más cómodo con teclado.</li>
+  <li><b>PDF legible.</b> Fuente Roboto incrustada, contraste alto, el periodo en todas las páginas, números alineados a la derecha y cada barra del gráfico con su importe escrito. La información nunca depende solo del color: los datos del gráfico también están en los subtotales.</li>
+</ul>
+
+<h2>6. Entregables y commits</h2>
+<p class="note">PDF: <code>informe_ventas_todas.pdf</code> (5 páginas) e <code>informe_ventas_enero_2027.pdf</code> (2 páginas). Capturas: menú, selector de periodo, pantalla con enero de 2027 y vista previa con subtotales y totales. Salida de <code>flutter test</code> en <code>resultado_flutter_test.txt</code>.<br>
+Commits: <code>e55b85c</code> R1 modelo y repositorio · <code>bbe54eb</code> R2 plantilla y refactorización · <code>2a12abe</code> R3–R5 lógica de periodo, agrupación y totales · <code>44b502b</code> R7 pruebas · <code>a9aee67</code> R4–R5 PDF agrupado · <code>4ccbd3c</code> R6 gráfico · <code>0c495f2</code> R3 pantalla con periodo · <code>c428c48</code> R8 menú de informes · <code>24e26bd</code> ampliación HTTP.</p>
+</body>
+</html>
