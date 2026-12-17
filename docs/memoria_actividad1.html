@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Memoria · Actividad 1 · Informe de inventario</title>
+<link rel="stylesheet" href="memoria.css">
+</head>
+<body>
+<header>
+  <h1>Actividad 1 · Informe de inventario con filtros y totales</h1>
+  <p>Módulo 0488 Desarrollo de interfaces · UT5 Informes · CFGS DAM 2.º · Antonio Cano Ruiz · Proyecto <code>informes_tienda</code> (Flutter 3.50, pdf 3.13, printing 5.15, intl 0.20)</p>
+</header>
+
+<h2>1. Decisiones de diseño del informe</h2>
+<p>El informe se genera con <code>pw.MultiPage</code> en A4 porque el inventario (42 productos de 4 categorías en <code>lib/data/product_data.dart</code>) no cabe en una hoja y <code>MultiPage</code> reparte el contenido automáticamente. La estructura queda así:</p>
+<ul>
+  <li><b>Cabecera</b> (callback <code>header</code>, se dibuja en todas las páginas): título a la izquierda y «Generado el dd/MM/yyyy HH:mm» a la derecha, separados del cuerpo por una línea.</li>
+  <li><b>Línea de filtro</b>: «Filtro aplicado: Categoría: X · Solo stock bajo: sí/no», para que el PDF impreso explique por sí solo qué datos contiene.</li>
+  <li><b>Detalle</b>: tabla con Código, Producto, Categoría, Stock, Mín., Precio y Valor. La fila de títulos se marca como repetible y vuelve a aparecer arriba de la página 2. Si no hay productos, se imprime el aviso «Ningún producto cumple el filtro seleccionado» en lugar de una tabla vacía.</li>
+  <li><b>Resumen</b> al final: número de productos, unidades totales, productos con stock bajo y valor total del inventario.</li>
+  <li><b>Pie</b> (callback <code>footer</code>): «Página X de Y» con <code>context.pageNumber</code> y <code>context.pagesCount</code>.</li>
+</ul>
+<p>Incrusté <b>Roboto Regular y Bold</b> (<code>ReportFonts</code>) porque Helvetica, la fuente estándar del PDF, no muestra bien «ñ», tildes ni «€». Usé el mismo índigo que el tema Material 3 de la app para la cabecera de la tabla y el resumen. El informe no lleva ningún dato escrito a mano: recibe la lista de productos y el filtro, y todo lo que imprime sale de <code>InventoryFilter.apply</code> y de <code>InventorySummary.of</code>. Los dos son Dart puro y tienen pruebas unitarias.</p>
+
+<h2>2. Filtros y valores calculados</h2>
+<p><code>InventoryFilter</code> es inmutable y tiene dos campos: <code>category</code> (<code>null</code> = «Todas») y <code>onlyLowStock</code>. Los dos filtros se combinan con un Y lógico. «Stock bajo» significa estrictamente por debajo del mínimo (<code>stock &lt; minStock</code>). Cada fila calcula <code>stockValue = stock × precio</code>. Los importes se formatean con <code>NumberFormat.currency(locale: 'es_ES', symbol: '€')</code> (1.234,50 €) y las cantidades con separador de miles. Sin filtros el resumen da 42 productos, 453 unidades, 12 con stock bajo y <b>71.164,68 €</b>; lo comprobé a mano con un script aparte.</p>
+
+<h2>3. Modificación del código del informe (requisito 5)</h2>
+<p>Primero hice la tabla tal como viene en la documentación del paquete <code>pdf</code> (commit <code>181f586</code>), con los títulos como primera fila de <code>data</code> y los números convertidos a texto sin formato:</p>
+<pre>pw.TableHelper.fromTextArray(context: context, data: &lt;List&lt;String&gt;&gt;[
+  &lt;String&gt;['Código', 'Producto', 'Categoría', 'Stock', 'Precio', 'Mín.'],
+  for (final p in products) [p.code, p.name, p.category, '${p.stock}', '${p.unitPrice}', '${p.minStock}'],
+]);</pre>
+<p>Con esa versión los precios salían como «579.9» o «1049.0», todo estaba alineado a la izquierda y no se veía qué productos había que reponer. En el commit <code>aa940ca</code> la modifiqué así:</p>
+<table>
+  <tr><th>Cambio</th><th>Por qué</th></tr>
+  <tr><td>Los títulos pasan al parámetro <code>headers</code>, con <code>headerDecoration</code> índigo y texto blanco en negrita.</td><td>Separa los títulos de los datos y los destaca. <code>fromTextArray</code> los sigue marcando con <code>repeat: true</code>, así que se repiten al cambiar de página.</td></tr>
+  <tr><td><code>cellDecoration</code> pinta en rojo claro (#FDE2E2) las filas con <code>isLowStock</code>; <code>textStyleBuilder</code> pone el stock en negrita y rojo oscuro; se añade una leyenda.</td><td>Se ve de un vistazo qué hay que reponer. La negrita y la leyenda hacen que no dependa solo del color (impresión en blanco y negro, daltonismo).</td></tr>
+  <tr><td><code>cellAlignments</code> y <code>headerAlignments</code> alinean a la derecha las columnas 3–6.</td><td>Así las unidades y los decimales quedan en columna y las cifras se comparan fácilmente.</td></tr>
+  <tr><td><code>Fmt.currency</code> y <code>Fmt.integer</code> (intl, es_ES), y la columna calculada Valor.</td><td>Formato español (1.049,00 €) en lugar de <code>double.toString()</code>.</td></tr>
+  <tr><td><code>columnWidths</code> fijos para códigos y números y flexibles para los textos; «Mín.» pasa junto a «Stock»; bordes solo horizontales.</td><td>Con anchos intrínsecos los nombres largos movían todas las columnas. Al tener el stock y el mínimo juntos se comparan mejor, y quitar bordes verticales aligera la tabla.</td></tr>
+</table>
+<p class="note">Detalle técnico: el <code>rowNum</code> que reciben <code>cellDecoration</code> y <code>textStyleBuilder</code> también cuenta la fila de títulos, así que el producto que toca es <code>products[rowNum - 1]</code>.</p>
+
+<h2>4. Informe incrustado en la aplicación y accesibilidad</h2>
+<p>En <code>InventoryReportScreen</code> los filtros están arriba (un desplegable «Categoría» con la opción «Todas» y un <code>SwitchListTile</code> «Solo stock bajo») y debajo va el <code>ReportViewer</code>, que contiene un <code>PdfPreview</code>. <code>PdfPreview</code> solo vuelve a generar el PDF cuando recibe una función <code>build</code> distinta, así que la pantalla crea una función nueva únicamente al cambiar el filtro. Los botones Imprimir, Compartir y Guardar PDF usan siempre el nombre <code>informe_inventario.pdf</code>. Para la accesibilidad tomé estas decisiones:</p>
+<ul>
+  <li>Todos los controles tienen etiqueta visible. Los iconos de <code>PdfPreview</code> no tienen texto ni tooltip y el lector de pantalla los anunciaba solo como «botón», así que los desactivé (<code>useActions: false</code>) y puse botones con icono y texto.</li>
+  <li>Zona táctil mínima de 48 × 48 también en escritorio (<code>MaterialTapTargetSize.padded</code>).</li>
+  <li>El texto «El informe muestra N productos de 42, M con stock bajo» está en un <code>Semantics(liveRegion: true)</code>, así que el lector de pantalla lo anuncia cada vez que cambia el filtro.</li>
+  <li>Los estados de carga y error de la vista previa también son <i>live regions</i> con texto.</li>
+</ul>
+
+<h2>5. Problemas encontrados</h2>
+<ul>
+  <li><b>Flutter 3.50 marca como obsoleta <code>package:flutter/material.dart</code></b> en favor de <code>material_ui</code>, que es la librería que usa la plantilla de <code>flutter create</code>. Pero <code>printing</code> sigue usando la librería antigua, y al mezclar las dos el analizador daba <code>GlobalMaterialLocalizations</code> como ambiguo y la vista previa no habría compartido el <code>Theme</code> ni las traducciones. Usé <code>flutter/material.dart</code> en toda la app y desactivé ese aviso en <code>analysis_options.yaml</code>, con un comentario que explica el motivo.</li>
+  <li><b>En Linux, «Compartir» no guarda el PDF</b>: el plugin lo escribe en <code>/tmp</code> y lo abre con <code>xdg-open</code>. Para que se pueda guardar de verdad añadí <code>file_selector</code> («Guardar como» en escritorio). En web el PDF se descarga y en móvil se abre la hoja de compartir.</li>
+  <li><code>DateFormat(..., 'es_ES')</code> lanzaba <code>LocaleDataException</code> hasta que llamé a <code>initializeDateFormatting('es_ES')</code> en <code>main()</code>. En las pruebas hay que llamarlo en <code>setUpAll</code>.</li>
+  <li><code>DropdownButtonFormField</code> no muestra como seleccionado un elemento con valor <code>null</code>, así que «Todas» es un valor centinela que se convierte en <code>null</code> dentro del filtro.</li>
+</ul>
+
+<h2>6. Commits (uno por requisito)</h2>
+<p class="note"><code>36ea0e7</code> preparación · <code>b63c8fd</code> R1 modelo y datos · <code>181f586</code> R2 estructura con tabla base · <code>947c516</code> R3 filtros · <code>6ac2653</code> R4 calculados y totales · <code>aa940ca</code> R5 modificación de la tabla · <code>78842cf</code> R6 pantalla con vista previa accesible.</p>
+</body>
+</html>
