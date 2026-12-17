@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:printing/printing.dart';
 
+import 'status_views.dart';
+
 /// Función que construye el PDF para un formato de página.
 typedef PdfBuilder = Future<Uint8List> Function(PdfPageFormat format);
 
@@ -47,8 +49,9 @@ class ReportViewer extends StatelessWidget {
             scrollViewDecoration: BoxDecoration(
               color: colors.surfaceContainerHighest,
             ),
-            loadingWidget: const _LoadingView(),
-            onError: (context, error) => _ErrorView(error: error),
+            loadingWidget: const LoadingView(message: 'Generando el informe…'),
+            onError: (context, error) =>
+                ErrorView(title: 'No se pudo generar el informe', error: error),
           ),
         ),
       ],
@@ -159,60 +162,6 @@ class _ActionBarState extends State<_ActionBar> {
             label: Text('Guardar PDF (${widget.fileName})'),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _LoadingView extends StatelessWidget {
-  const _LoadingView();
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      liveRegion: true,
-      label: 'Generando el informe',
-      child: const Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 12),
-            ExcludeSemantics(child: Text('Generando el informe…')),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.error});
-
-  final Object error;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      liveRegion: true,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.error_outline, size: 48, color: colors.error),
-              const SizedBox(height: 12),
-              Text(
-                'No se pudo generar el informe',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text('$error', textAlign: TextAlign.center),
-            ],
-          ),
-        ),
       ),
     );
   }
