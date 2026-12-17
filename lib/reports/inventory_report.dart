@@ -51,6 +51,7 @@ class InventoryReport {
           _buildFilterLine(),
           pw.SizedBox(height: 10),
           if (products.isEmpty) _buildNoData() else _buildTable(context),
+          if (summary.lowStockCount > 0) _buildLegend(),
           pw.SizedBox(height: 16),
           _buildSummary(),
         ],
@@ -122,32 +123,110 @@ class InventoryReport {
     );
   }
 
-  /// Primera versión de la tabla, tal como aparece en la documentación del
-  /// paquete pdf: datos en crudo con TableHelper.fromTextArray.
+  /// Columnas numéricas: Stock, Mín., Precio y Valor.
+  static const _numericColumns = {3, 4, 5, 6};
+  static const _lowStockBackground = PdfColor.fromInt(0xFFFDE2E2);
+  static const _lowStockText = PdfColor.fromInt(0xFF9B1C1C);
+
+  /// Tabla de detalle.
+  ///
+  /// Parte de la versión base de la documentación (fromTextArray con los datos
+  /// en crudo) y la modifica:
+  /// * títulos en `headers` con fondo de color (se siguen repitiendo);
+  /// * filas con stock bajo en rojo claro y su stock en negrita, para que se
+  ///   distingan también al imprimir en blanco y negro;
+  /// * columnas numéricas alineadas a la derecha;
+  /// * precio y valor con formato de moneda y unidades con separador de miles.
   pw.Widget _buildTable(pw.Context context) {
     return pw.TableHelper.fromTextArray(
       context: context,
-      data: <List<String>>[
-        <String>[
-          'Código',
-          'Producto',
-          'Categoría',
-          'Stock',
-          'Precio',
-          'Mín.',
-          'Valor',
-        ],
+      headers: const [
+        'Código',
+        'Producto',
+        'Categoría',
+        'Stock',
+        'Mín.',
+        'Precio',
+        'Valor',
+      ],
+      data: [
         for (final p in products)
           [
             p.code,
             p.name,
             p.category,
-            '${p.stock}',
-            '${p.unitPrice}',
-            '${p.minStock}',
-            '${p.stockValue}',
+            Fmt.integer(p.stock),
+            Fmt.integer(p.minStock),
+            Fmt.currency(p.unitPrice),
+            Fmt.currency(p.stockValue),
           ],
       ],
+      headerStyle: pw.TextStyle(
+        fontSize: 9,
+        fontWeight: pw.FontWeight.bold,
+        color: PdfColors.white,
+      ),
+      headerDecoration: const pw.BoxDecoration(color: PdfColors.indigo700),
+      cellStyle: const pw.TextStyle(fontSize: 9),
+      cellPadding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+      border: const pw.TableBorder(
+        horizontalInside: pw.BorderSide(color: PdfColors.grey400, width: 0.5),
+        bottom: pw.BorderSide(color: PdfColors.grey600),
+      ),
+      columnWidths: const {
+        0: pw.FixedColumnWidth(52),
+        1: pw.FlexColumnWidth(3),
+        2: pw.FlexColumnWidth(1.7),
+        3: pw.FixedColumnWidth(36),
+        4: pw.FixedColumnWidth(32),
+        5: pw.FixedColumnWidth(62),
+        6: pw.FixedColumnWidth(70),
+      },
+      headerAlignment: pw.Alignment.centerLeft,
+      cellAlignment: pw.Alignment.centerLeft,
+      headerAlignments: {
+        for (final c in _numericColumns) c: pw.Alignment.centerRight,
+      },
+      cellAlignments: {
+        for (final c in _numericColumns) c: pw.Alignment.centerRight,
+      },
+      // rowNum cuenta la fila de títulos: la primera fila de datos es la 1.
+      cellDecoration: (column, data, rowNum) => products[rowNum - 1].isLowStock
+          ? const pw.BoxDecoration(color: _lowStockBackground)
+          : const pw.BoxDecoration(),
+      textStyleBuilder: (column, data, rowNum) =>
+          column == 3 && products[rowNum - 1].isLowStock
+          ? pw.TextStyle(
+              fontSize: 9,
+              fontWeight: pw.FontWeight.bold,
+              color: _lowStockText,
+            )
+          : null,
+    );
+  }
+
+  /// Leyenda del resaltado (solo si hay alguna fila resaltada).
+  pw.Widget _buildLegend() {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(top: 6),
+      child: pw.Row(
+        children: [
+          pw.Container(
+            width: 10,
+            height: 10,
+            decoration: pw.BoxDecoration(
+              color: _lowStockBackground,
+              border: pw.Border.all(color: _lowStockText, width: 0.5),
+            ),
+          ),
+          pw.SizedBox(width: 6),
+          pw.Text(
+            'Fila resaltada y stock en negrita: producto por debajo de su '
+            'stock mínimo.',
+            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey800),
+          ),
+        ],
+      ),
     );
   }
 
