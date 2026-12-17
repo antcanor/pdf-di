@@ -1,37 +1,42 @@
 00:00 +0: loading /home/antonio/proyectos/PDF-DI/test/screens_test.dart
 00:00 +0: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: (setUpAll)
-00:00 +0: /home/antonio/proyectos/PDF-DI/test/inventory_filter_test.dart: sin filtros devuelve todos los productos
-00:00 +1: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +2: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +3: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +4: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +5: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +6: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +7: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +8: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +9: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +10: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +11: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +12: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +13: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +14: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +15: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +16: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +17: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +18: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +19: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +20: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +21: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +22: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +23: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +24: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +25: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +26: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
-00:00 +27: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite rechaza un periodo con el final anterior al inicio
-00:00 +28: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra un estado de carga accesible
-00:00 +29: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra un estado de carga accesible
-00:00 +30: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra un estado de carga accesible
-00:00 +31: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra el error y permite reintentar
-00:01 +32: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: los botones cumplen el tamaño táctil mínimo
-00:01 +33: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: (tearDownAll)
-00:01 +33: All tests passed!
+00:00 +0: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: el menú da acceso a los dos informes
+00:00 +1: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra un estado de carga accesible
+00:00 +2: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: muestra el error y permite reintentar
+00:00 +3: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: los botones cumplen el tamaño táctil mínimo
+00:01 +4: /home/antonio/proyectos/PDF-DI/test/screens_test.dart: (tearDownAll)
+00:01 +4: loading /home/antonio/proyectos/PDF-DI/test/inventory_filter_test.dart
+00:01 +4: /home/antonio/proyectos/PDF-DI/test/inventory_filter_test.dart: sin filtros devuelve todos los productos
+00:01 +5: /home/antonio/proyectos/PDF-DI/test/inventory_filter_test.dart: filtra por categoría
+00:01 +6: /home/antonio/proyectos/PDF-DI/test/inventory_filter_test.dart: «Solo stock bajo» exige estar por debajo del mínimo (no igual)
+00:01 +7: /home/antonio/proyectos/PDF-DI/test/inventory_filter_test.dart: los dos filtros se combinan
+00:01 +8: loading /home/antonio/proyectos/PDF-DI/test/inventory_summary_test.dart
+00:02 +8: /home/antonio/proyectos/PDF-DI/test/inventory_summary_test.dart: calcula recuentos, unidades, stock bajo y valor total
+00:02 +9: /home/antonio/proyectos/PDF-DI/test/inventory_summary_test.dart: sin productos todo vale cero
+00:02 +10: loading /home/antonio/proyectos/PDF-DI/test/http_sales_repository_test.dart
+00:02 +10: /home/antonio/proyectos/PDF-DI/test/http_sales_repository_test.dart: convierte la respuesta 200 de la API en ventas
+00:02 +11: /home/antonio/proyectos/PDF-DI/test/http_sales_repository_test.dart: un código de error se convierte en un mensaje legible
+00:02 +12: loading /home/antonio/proyectos/PDF-DI/test/sale_from_json_test.dart
+00:03 +12: /home/antonio/proyectos/PDF-DI/test/sale_from_json_test.dart: Sale.fromJson lee el formato de ventas.json
+00:03 +13: /home/antonio/proyectos/PDF-DI/test/sale_from_json_test.dart: Sale.fromJson admite nombres en inglés, números como texto y fecha española
+00:03 +14: /home/antonio/proyectos/PDF-DI/test/sale_from_json_test.dart: Sale.fromJson informa del campo que falta o no es válido
+00:03 +15: /home/antonio/proyectos/PDF-DI/test/sale_from_json_test.dart: SalesRepository.parseSales acepta la lista envuelta en un objeto
+00:03 +16: /home/antonio/proyectos/PDF-DI/test/sale_from_json_test.dart: SalesRepository.parseSales indica el número de la venta incorrecta
+00:03 +17: /home/antonio/proyectos/PDF-DI/test/sale_from_json_test.dart: SalesRepository.parseSales el archivo assets/data/ventas.json es válido
+00:03 +18: loading /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart
+00:04 +18: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Agrupación y orden agrupa por categoría y ordena de mayor a menor importe
+00:04 +19: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Agrupación y orden calcula los subtotales de cada grupo
+00:04 +20: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Agrupación y orden ordena el detalle de cada grupo por fecha
+00:04 +21: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Agrupación y orden si dos grupos empatan en importe se ordenan por nombre
+00:04 +22: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Base imponible, IVA y total aplica el 21 % sobre la base y suma el total
+00:04 +23: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Base imponible, IVA y total suma en céntimos sin errores de coma flotante
+00:04 +24: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Base imponible, IVA y total sin ventas todo vale cero
+00:04 +25: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite el periodo incluye el primer y el último día completos
+00:04 +26: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite una venta del último día a las 18:30 entra en el informe
+00:04 +27: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite un periodo de un solo día incluye todo ese día
+00:04 +28: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite sin periodo se incluyen todas las ventas
+00:04 +29: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite el periodo atraviesa el cambio de hora sin perder el último día
+00:04 +30: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Filtro de fechas en el límite rechaza un periodo con el final anterior al inicio
+00:04 +31: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Escala del eje Y usa pasos redondos y cubre el valor máximo
+00:04 +32: /home/antonio/proyectos/PDF-DI/test/sales_summary_test.dart: Escala del eje Y funciona con valores pequeños y con cero
+00:04 +33: All tests passed!
