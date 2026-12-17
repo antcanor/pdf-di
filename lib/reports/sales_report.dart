@@ -1,6 +1,7 @@
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../logic/axis_scale.dart';
 import '../logic/sales_summary.dart';
 import '../models/sale.dart';
 import '../utils/formatters.dart';
@@ -40,6 +41,9 @@ class SalesReport extends ReportTemplate {
     if (summary.isEmpty)
       noDataMessage('No hay ventas en el periodo seleccionado.')
     else ...[
+      sectionTitle('Importe por categoría (sin IVA)'),
+      _buildChart(),
+      pw.SizedBox(height: 14),
       sectionTitle('Detalle por categoría'),
       for (final (index, group) in summary.groups.indexed)
         _keepTogetherIfFits(_buildGroup(context, index + 1, group), group),
@@ -181,6 +185,57 @@ class SalesReport extends ReportTemplate {
         ),
       ),
     ];
+  }
+
+  /// Gráfico de barras con el importe de cada categoría, en el mismo orden
+  /// que los grupos (de mayor a menor).
+  pw.Widget _buildChart() {
+    final groups = summary.groups;
+    final scale = AxisScale.nice(
+      groups.map((g) => g.amount).reduce((a, b) => a > b ? a : b),
+    );
+    const axisText = pw.TextStyle(fontSize: 8, color: PdfColors.grey800);
+    return pw.Container(
+      height: 220,
+      padding: const pw.EdgeInsets.only(top: 14),
+      child: pw.Chart(
+        grid: pw.CartesianGrid(
+          xAxis: pw.FixedAxis.fromStrings(
+            [for (final g in groups) g.category],
+            marginStart: 36,
+            marginEnd: 36,
+            ticks: true,
+            textStyle: axisText,
+          ),
+          yAxis: pw.FixedAxis(
+            scale.ticks,
+            format: (v) => '${Fmt.integer(v)} €',
+            divisions: true,
+            divisionsColor: PdfColors.grey300,
+            divisionsDashed: true,
+            textStyle: axisText,
+          ),
+        ),
+        datasets: [
+          pw.BarDataSet<pw.PointChartValue>(
+            color: ReportTemplate.accent,
+            width: groups.length > 6 ? 18 : 34,
+            data: [
+              for (final (i, g) in groups.indexed)
+                pw.PointChartValue(i.toDouble(), g.amount),
+            ],
+            valuePosition: pw.ValuePosition.top,
+            buildValue: (context, value) => pw.Text(
+              Fmt.currency(value.y),
+              style: pw.TextStyle(
+                fontSize: 7.5,
+                fontWeight: pw.FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   pw.Widget _buildTotals() {
