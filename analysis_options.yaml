@@ -1,0 +1,20 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - web/**
+    - windows/**
+    - linux/**
+  errors:
+    # Flutter 3.47+ marca package:flutter/material.dart como obsoleta en favor
+    # de package:material_ui. El paquete printing (PdfPreview) sigue usando
+    # package:flutter/material.dart, así que la app usa la misma librería para
+    # compartir Theme, Material y MaterialLocalizations con la vista previa.
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    directives_ordering: true
