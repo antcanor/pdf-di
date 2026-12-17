@@ -25,11 +25,8 @@ class TiendaApp extends StatelessWidget {
     return MaterialApp(
       title: 'Informes · Tienda de informática',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
-      darkTheme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
-        brightness: Brightness.dark,
-      ),
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
       // Textos de Material (selector de fechas, tooltips...) en español.
       locale: appLocale,
       supportedLocales: const [appLocale],
@@ -37,4 +34,12 @@ class TiendaApp extends StatelessWidget {
       home: const HomeScreen(),
     );
   }
+
+  /// Material 3 con zonas táctiles de al menos 48 × 48 también en escritorio.
+  static ThemeData _theme(Brightness brightness) => ThemeData(
+    colorSchemeSeed: Colors.indigo,
+    brightness: brightness,
+    materialTapTargetSize: MaterialTapTargetSize.padded,
+    visualDensity: VisualDensity.standard,
+  );
 }
