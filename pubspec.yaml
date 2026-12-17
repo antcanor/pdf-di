@@ -59,3 +59,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/fonts/   # Roboto-Regular.ttf y Roboto-Bold.ttf (tildes, eñes y €)
+    - assets/data/    # ventas.json: simula la respuesta de la API de ventas
