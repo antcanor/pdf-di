@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
+import 'data/http_sales_repository.dart';
 import 'data/sales_repository.dart';
 import 'screens/reports_menu_screen.dart';
 
@@ -15,7 +16,15 @@ Future<void> main() async {
   // fecha en español no se han cargado antes.
   Intl.defaultLocale = 'es_ES';
   await initializeDateFormatting('es_ES');
-  runApp(const TiendaApp());
+  // Sin SALES_API_URL se usa ventas.json; con ella, la API REST.
+  const apiUrl = String.fromEnvironment('SALES_API_URL');
+  runApp(
+    TiendaApp(
+      salesRepository: apiUrl.isEmpty
+          ? const AssetSalesRepository()
+          : HttpSalesRepository(Uri.parse(apiUrl)),
+    ),
+  );
 }
 
 class TiendaApp extends StatelessWidget {
@@ -24,8 +33,7 @@ class TiendaApp extends StatelessWidget {
     this.salesRepository = const AssetSalesRepository(),
   });
 
-  /// Origen de las ventas. Para usar la API real:
-  /// `TiendaApp(salesRepository: HttpSalesRepository(Uri.parse('...')))`.
+  /// Origen de las ventas: ventas.json o la API REST (HttpSalesRepository).
   final SalesRepository salesRepository;
 
   @override
