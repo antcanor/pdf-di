@@ -3,7 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
-import 'screens/home_screen.dart';
+import 'data/sales_repository.dart';
+import 'screens/reports_menu_screen.dart';
 
 /// Configuración regional única de la aplicación y de los informes.
 const appLocale = Locale('es', 'ES');
@@ -18,7 +19,14 @@ Future<void> main() async {
 }
 
 class TiendaApp extends StatelessWidget {
-  const TiendaApp({super.key});
+  const TiendaApp({
+    super.key,
+    this.salesRepository = const AssetSalesRepository(),
+  });
+
+  /// Origen de las ventas. Para usar la API real:
+  /// `TiendaApp(salesRepository: HttpSalesRepository(Uri.parse('...')))`.
+  final SalesRepository salesRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +39,7 @@ class TiendaApp extends StatelessWidget {
       locale: appLocale,
       supportedLocales: const [appLocale],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: const HomeScreen(),
+      home: ReportsMenuScreen(salesRepository: salesRepository),
     );
   }
 
